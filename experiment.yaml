@@ -1,0 +1,154 @@
+id: E000066
+title: 'Projecting fields of JSON tool outputs: tokens saved and answer accuracy of a local 7B model'
+slug: json-field-projection
+status: concluded
+derived_from: E000022
+techniques:
+- synthetic JSON tool outputs (15 records, 13 fields)
+- static schema projection to six fields
+- 'arms: indented JSON, minified JSON, projected minified JSON'
+- seven question types (five in schema, two off schema)
+- string-checkable answers
+- local LLM inference (vLLM, greedy)
+- cluster bootstrap over question types
+references:
+- title: 'Controlling tool output: a response_fields parameter (practitioner blog, 2026), found in the 2026-12-28 search'
+  url: https://rahulrraj.blogspot.com/2026/05/controlling-tool-output-response-field.html
+  reason: describes field projection at the tool layer, no accuracy numbers
+- title: 'Tool masking: the layer MCP forgot (Towards Data Science), found in the 2026-12-28 search'
+  url: https://towardsdatascience.com/tool-masking-the-layer-mcp-forgot/
+  reason: argues that hundreds of fields in tool output overwhelm the model; not a controlled measurement
+- title: Token-oriented formats (TOON, TRON) against JSON in agentic tool use (arXiv:2605.29676), found in the 2026-12-28
+    search
+  url: https://arxiv.org/abs/2605.29676
+  reason: format substitution cut tokens by up to 18% to 27% at an accuracy cost of 9 to 14 points; not field projection
+- title: E000022 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000022
+  reason: 'parent: log truncation in tool outputs, same local setup'
+fields:
+- agent tool use
+- context engineering
+- LLM evaluation
+hypothesis:
+  h1: For a JSON tool output of 15 records with 13 fields each, keeping only the six fields that a task family uses (id, owner,
+    status, size, updated, tags; minified JSON) against the full indented JSON cuts the tool-output tokens by at least 40%
+    (C1, lower end of the 95% bootstrap interval of the mean over the 120 in-schema probes) without losing more than 2.0 percentage
+    points of answer accuracy of Qwen2.5-7B-Instruct-AWQ (greedy decoding) on those probes (C2, non-inferiority, one-sided
+    cluster bootstrap over the five in-schema question types, Holm over C1 and C2, alpha 0.05), provided the full arm answers
+    between 20% and 95% of the in-schema probes (gate).
+  h0: The token reduction is below 40%, or accuracy falls by 2.0 pp or more, or the gate fails and the test is uninformative.
+  preregistered_on: '2026-12-28'
+  preregistered_commit: 704eba92
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- tool output
+- field projection
+- JSON
+- tokens
+- Qwen2.5
+pros:
+- Pre-registered; the validity gate passed (full arm 50.8%) so accuracy could move in both directions; the compact arm separates
+  whitespace from field removal
+- 'Large and certain token saving: 74.2% of the tool output (2975 to 769 tokens) with accuracy indistinguishable from the
+  full output (+0.8 pp)'
+- 'Shows the cost of a wrong projection: 100% to 0% on questions needing a dropped field'
+cons:
+- 'Non-inferiority at 2 pp is not confirmed: five clusters give an interval of -8.3 to +11.7 pp, so no-loss cannot be claimed'
+- The projection was chosen knowing the questions, so the in-schema comparison is optimistic; an agent must guess the fields
+- Synthetic 15-record outputs, string checkers, one 4-bit 7B model; accuracy on the whole-list questions was near the floor
+  for all arms (12% to 33%)
+potential_benefits: 'Practical: for small local models, dropping unused fields from a JSON tool output saved about three quarters
+  of the tokens without a measurable accuracy change when the kept fields are right; a projection that misses a needed field
+  makes the question unanswerable, so it should be paired with a way to ask for more fields'
+conclusion: 'H1 is not supported: the token saving is confirmed but the no-loss claim is not. Projecting 15 JSON records of
+  13 fields to the 6 fields that the questions need cut the mean tool-output tokens from 2975 to 769 (74.2%, 95% interval
+  [74.1, 74.2], C1 confirmed), and on the 120 in-schema questions Qwen2.5-7B-Instruct-AWQ answered 51.7% correctly with the
+  projected output against 50.8% with the full output (+0.8 pp, interval [-8.3, +11.7], Holm p 0.31; C2, non-inferiority within
+  2 pp, not confirmed because the interval over five question types is wide). Minifying the JSON alone (2285 tokens) changed
+  nothing (50.0%, -0.8 pp [-2.5, 0.0]). Accuracy was low for the whole-list questions (latest update 12% full, 33% projected;
+  ids tagged urgent 21%, 25%) and 100% for owner lookups; no type changed by a clear amount. When the question needed a dropped
+  field (url, region) the projected arm answered 0% against 100% for the full arm, the cost of projecting the wrong fields.
+  Limits: synthetic records, five in-schema types, one 4-bit 7B model, a static projection chosen with knowledge of the questions,
+  and a 2 pp margin that five clusters cannot confirm.'
+abstract: Tool outputs often carry fields that the task never uses. We generated JSON tool outputs of 15 records with 13 fields
+  and seven question types, and gave a local 4-bit 7B model (Qwen2.5-7B-Instruct) the full indented JSON, the minified JSON
+  or a projection to six fields, 432 answers in all. The projection cut the tool-output tokens by 74.2% (2975 to 769) and
+  in-schema accuracy was 51.7% against 50.8% for the full output (+0.8 pp [-8.3, +11.7]); the 2 pp non-inferiority claim was
+  not confirmed with five question types. Questions that needed a dropped field fell from 100% to 0%.
+concluded_on: '2026-12-28'
+findings:
+- id: F-257
+  kind: mixed
+  statement: Projecting synthetic JSON tool outputs (15 records, 13 fields) to the six fields the questions need cut the tool-output
+    tokens by 74.2% (2975 to 769; C1 confirmed, interval [74.1, 74.2]) and left Qwen2.5-7B-Instruct-AWQ in-schema accuracy
+    at 51.7% against 50.8% for the full output (+0.8 pp [-8.3, +11.7], Holm 0.31; C2 non-inferiority within 2 pp not confirmed
+    with five question types); H1 not supported.
+- id: F-258
+  kind: exploratory
+  statement: Minifying the JSON without removing fields cut the tokens by 23% (2975 to 2285) with no accuracy change (50.0%
+    against 50.8%); questions that needed a dropped field fell from 100% to 0% with the projection; whole-list questions were
+    near the floor (latest update 12%, urgent tags 21% with the full output) while owner lookups were 100%.
+ers:
+  conclusion:
+    date: '2026-12-28'
+    N: 1.5
+    E: 1.5
+    R: 3.0
+    trl: 3
+    A: 2.5
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-28 searches (snippet-level) found practitioner write-ups on projecting response fields and on tool
+        masking, and a preprint on token formats (TOON, TRON) that cost 9 to 14 points of accuracy; the idea is common and
+        no controlled test of its accuracy effect was returned: 1.5.'
+      E: 'A pre-registered design with a passed validity gate and a separate minified arm, but non-inferiority at 2 pp is
+        not confirmed (interval [-8.3, +11.7] over five types), the projection was chosen with the questions known, and whole-list
+        questions were near the floor: 1.5.'
+      R: 'Pinned uv.lock, committed code, generated records and questions, plan pushed before the final run (commit 704eba92);
+        one-command script; greedy decoding stable but not bit-deterministic across batches; 00:31:55 of summed run time (smoke
+        test included); no clean-clone run and no third-party reproduction: 3.0.'
+      T: 'TRL 3: a controlled test of one small model on synthetic tool outputs; not yet tried on real tool outputs or in
+        an agent loop.'
+      A: 'Directly usable by anyone who wires JSON tools to small local models: three quarters of the tokens dropped with
+        no measurable accuracy change, with the explicit warning that a wrong projection makes questions unanswerable: 2.5.'
+      C: 'Tool-output bloat and token budgets for agents are a live topic in 2026 (the references came from the two searches):
+        3.0.'
+    search_queries:
+    - tool output field projection reduce tokens JSON API response filter fields LLM agent accuracy impact token savings
+    - irrelevant fields in JSON context distract LLM question answering structured data long tool outputs accuracy compact
+      format TOON benchmark
+  last_commit:
+    date: '2026-12-28'
+    N: 1.5
+    E: 1.5
+    R: 3.0
+    trl: 3
+    A: 2.5
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-28 searches (snippet-level) found practitioner write-ups on projecting response fields and on tool
+        masking, and a preprint on token formats (TOON, TRON) that cost 9 to 14 points of accuracy; the idea is common and
+        no controlled test of its accuracy effect was returned: 1.5.'
+      E: 'A pre-registered design with a passed validity gate and a separate minified arm, but non-inferiority at 2 pp is
+        not confirmed (interval [-8.3, +11.7] over five types), the projection was chosen with the questions known, and whole-list
+        questions were near the floor: 1.5.'
+      R: 'Pinned uv.lock, committed code, generated records and questions, plan pushed before the final run (commit 704eba92);
+        one-command script; greedy decoding stable but not bit-deterministic across batches; 00:31:55 of summed run time (smoke
+        test included); no clean-clone run and no third-party reproduction: 3.0.'
+      T: 'TRL 3: a controlled test of one small model on synthetic tool outputs; not yet tried on real tool outputs or in
+        an agent loop.'
+      A: 'Directly usable by anyone who wires JSON tools to small local models: three quarters of the tokens dropped with
+        no measurable accuracy change, with the explicit warning that a wrong projection makes questions unanswerable: 2.5.'
+      C: 'Tool-output bloat and token budgets for agents are a live topic in 2026 (the references came from the two searches):
+        3.0.'
+    search_queries:
+    - tool output field projection reduce tokens JSON API response filter fields LLM agent accuracy impact token savings
+    - irrelevant fields in JSON context distract LLM question answering structured data long tool outputs accuracy compact
+      format TOON benchmark

@@ -1,0 +1,84 @@
+{
+ "arms": {
+  "full": {
+   "in": 0.5083333333333333,
+   "off": 1.0,
+   "tokens": 2974.6736111111113
+  },
+  "compact": {
+   "in": 0.5,
+   "off": 1.0,
+   "tokens": 2285.4930555555557
+  },
+  "projected": {
+   "in": 0.5166666666666667,
+   "off": 0.0,
+   "tokens": 768.5416666666666
+  }
+ },
+ "confirmatory": {
+  "C1 token reduction projected vs full (>= 40%)": {
+   "estimate": 0.7415937522060128,
+   "ci95": [
+    0.7414123140895341,
+    0.7417719858293523
+   ],
+   "p": 0.0,
+   "p_holm": 0.0,
+   "confirmed": true
+  },
+  "C2 accuracy projected - full (> -2.0 pp)": {
+   "estimate": 0.008333333333333338,
+   "ci95": [
+    -0.08333333333333333,
+    0.11666666666666667
+   ],
+   "p": 0.3061,
+   "p_holm": 0.3061,
+   "confirmed": false
+  }
+ },
+ "exploratory": {
+  "in compact-full": -0.008333333333333333,
+  "in projected-compact": 0.01666666666666667,
+  "off projected-full": -1.0,
+  "off compact-full": 0.0,
+  "max_size": {
+   "full": 0.5416666666666666,
+   "compact": 0.5416666666666666,
+   "projected": 0.4166666666666667
+  },
+  "count_failed": {
+   "full": 0.6666666666666666,
+   "compact": 0.6666666666666666,
+   "projected": 0.5833333333333334
+  },
+  "owner_of": {
+   "full": 1.0,
+   "compact": 1.0,
+   "projected": 1.0
+  },
+  "latest_updated": {
+   "full": 0.125,
+   "compact": 0.125,
+   "projected": 0.3333333333333333
+  },
+  "tag_urgent": {
+   "full": 0.20833333333333334,
+   "compact": 0.16666666666666666,
+   "projected": 0.25
+  },
+  "url_of": {
+   "full": 1.0,
+   "compact": 1.0,
+   "projected": 0.0
+  },
+  "region_of": {
+   "full": 1.0,
+   "compact": 1.0,
+   "projected": 0.0
+  }
+ },
+ "gate": true,
+ "h1": false
+}

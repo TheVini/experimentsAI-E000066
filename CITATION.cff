@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000066: Projecting fields of JSON tool outputs: tokens saved and answer accuracy of a local 7B model"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-28"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000066"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "Tool outputs often carry fields that the task never uses. We generated JSON tool outputs of 15 records with 13 fields and seven question types, and gave a local 4-bit 7B model (Qwen2.5-7B-Instruct) the full indented JSON, the minified JSON or a projection to six fields, 432 answers in all. The projection cut the tool-output tokens by 74.2% (2975 to 769) and in-schema accuracy was 51.7% against 50.8% for the full output (+0.8 pp [-8.3, +11.7]); the 2 pp non-inferiority claim was not confirmed with five question types. Questions that needed a dropped field fell from 100% to 0%."
+keywords:
+  - "tool output"
+  - "field projection"
+  - "JSON"
+  - "tokens"
+  - "Qwen2.5"

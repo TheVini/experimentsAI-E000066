@@ -1,0 +1,13 @@
+# E000066 protocol (fixed before the final run)
+probe_seed: 20261266
+n_in_schema: 24        # per in-schema question type (5 types)
+n_off_schema: 12       # per off-schema question type (2 types)
+arms: [full, compact, projected]
+max_len: 8192
+max_new_tokens: 60
+token_reduction_min: 0.40   # C1: mean token reduction of the tool output, projected against full
+margin_pp: 2.0              # C2: non-inferiority margin of accuracy, projected against full
+gate: [0.20, 0.95]          # full-arm accuracy on in-schema probes must lie in this range
+bootstrap: 10000
+bootstrap_seed: 20261275
+model: Qwen/Qwen2.5-7B-Instruct-AWQ (vLLM, greedy)
